@@ -16,16 +16,17 @@ commit. It should never be more than one session stale.
 - **You are now driving full operation.** The previous agent drove both lanes (app + content/tooling/docs)
   2026-06-20 → 06-22 and handed off here. **This file is the single source of truth — resume from these docs;
   assume zero memory of the work.**
-- **Repo state at handoff: clean & green.** Working tree empty · `HEAD` = `origin/main` · `npm run validate`
+- **Repo state: clean & green.** Working tree empty · `HEAD` = `origin/main` · `npm run validate`
   → "OK — no errors" · `npm test` → 26/26 · `node build-static.mjs` reproduces the committed build (a rebuild
-  leaves the tree clean). Live build **`2026.06.23.01`**.
+  leaves the tree clean). Live build **`2026.12.07.01`** (deployed 2026-12-07 from branch
+  `claude/app-review-audit-xqhavb`, fast-forwarded onto `main` with the user's go-ahead).
 - **Recording discipline still applies** (`AGENTS.md`): every ship → a `CHANGELOG.md` entry; every state
   change → a `HANDOFF.md` edit, in the **same commit**. No silent changes. Deploy steps in "Quick reference".
 - The two-agent parallel protocol in `AGENTS.md` only matters if a second agent rejoins; while solo it's a
   formality, but keep logging as if handing off.
 
 ## Current deployed state
-- **Live build: `2026.06.23.01`** (see `APP_VERSION` in `src/app.jsx` and the top of `CHANGELOG.md` for
+- **Live build: `2026.12.07.01`** (see `APP_VERSION` in `src/app.jsx` and the top of `CHANGELOG.md` for
   the exact number; bump it every app deploy). Deploys to GitHub Pages from `main`.
 - The app is a single React file `src/app.jsx` (~6k lines, Babel-standalone, no JSX build step) + content
   in `src/data.js`. `node build-static.mjs` compiles app.jsx→app.js, copies data.js, refreshes index.html
@@ -64,18 +65,19 @@ installable, local-only (no account/tracking/servers).
   flips to the translation instead of flying off — the auto-advance setting no longer applies to Recall
   (it still governs typed + multiple-choice drills; Settings copy updated). Arrows advance a revealed card.
   **Don't reintroduce the fly-off-on-known path** — the user explicitly wants the translation every time.
-  Same branch note as W1 below.
+  **Live** (deployed to `main` 2026-12-07 together with W1 + W2 below).
 - **v2026.07.02.02 W2 (journey map finish):** timeline card names clamp at **3 lines** (was 2 — long
   can-dos like "Register your address at the Bürgeramt" now read in full) and upcoming stones/cards wear a
   **faint chapter-accent tint** (ring/numeral/border) so the road ahead is lit in the chapter's colour.
-  Zero overflow at 320px. Same branch note as W1 below.
-- **v2026.07.02.01 W1 (roleplay casting; on branch `claude/app-review-audit-xqhavb`, not yet merged to
-  `main`):** every mission's roleplay partner is now a named character — new `partner:{name,en,emoji}` on
+  Zero overflow at 320px. Live.
+- **v2026.07.02.01 W1 (roleplay casting; built on branch `claude/app-review-audit-xqhavb`, live on `main`
+  since 2026-12-07):** every mission's roleplay partner is now a named character — new `partner:{name,en,emoji}` on
   all 58 `MISSIONS` (validator-checked when present), shown in the scene header ("You're talking to **Die
   Bedienung** — the counter server" + avatar chip), on every assistant bubble, in a new typing indicator
   (`ad-typing`, reduced-motion safe), and cast into `buildRoleplaySystem` so the AI plays that exact person.
-  From the 2026-07-02 design review (top wow-per-effort item). **Merge note: this branch's W-series commits
-  deploy only when merged to `main`.**
+  From the 2026-07-02 design review (top wow-per-effort item). Still open from that review (need a user
+  steer): reframe the Train tab's "0/3381"-style counts + a Smart Drill hero; a cinematic onboarding →
+  first-mission handoff; shareable milestone cards.
 - **v.50** VJ6 (journey path resolved): the path is now a **premium centered timeline** — a glowing central
   spine of glossy stones with each scenario named in cards alternating left/right (every scenario visible, no
   text/trail overlap). Current card accent-bordered; spine draws to your position on open. (Settles the

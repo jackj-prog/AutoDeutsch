@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autodeutsch-8406cebe57da';
+const CACHE_NAME = 'autodeutsch-ade7c3384068';
 
 const CORE_ASSETS = [
   './',

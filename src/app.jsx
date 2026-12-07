@@ -734,7 +734,7 @@ const CARD_ACCENT = `linear-gradient(90deg, #1A1A1A 33%, ${PAL.R} 33% 66%, ${PAL
 
 // Visible in Settings → App Updates. Bump whenever you deploy a meaningful change
 // so you can confirm at a glance which build is running on the device.
-const APP_VERSION = "2026.07.02.02";
+const APP_VERSION = "2026.12.07.01";
 
 // ── Sound cues ───────────────────────────────────────────────────────────────
 // Synthesized with Web Audio — no asset files, so it stays fully offline with zero
@@ -3135,13 +3135,9 @@ function App() {
   // The German prompt is graded by the FIRST gesture, before any reveal:
   //   swipe right / → / 2  = "got it"   → count correct
   //   swipe left  / ← / tap = "not sure" → count wrong
-  // What the gesture DOES depends on the auto-advance setting:
-  //   • auto-advance ON  → a correct "got it" flies straight off (no summary you'd skim
-  //     past); "not sure" flips to the answer to study.
-  //   • auto-advance OFF → BOTH directions flip to the answer, so you always see the
-  //     summary (the setting is the toggle for "show me my correct ones too").
-  // Either way the grade is the gesture's direction, and once revealed the only step
-  // left is to move on, so any swipe (or Enter) advances.
+  // Both directions flip to the translation, so a known word is still confirmed against
+  // its meaning (user steer — the auto-advance setting no longer applies to Recall). Once
+  // revealed the only step left is to move on, so any swipe, arrow key or Enter advances.
   const revealGraded = (correct) => {
     if (flipped || !vis || answered || navLockRef.current) return;
     setRevealElapsed(Date.now() - tStart);
@@ -3149,12 +3145,8 @@ function App() {
     setFlipped(true);
     if (cards[idx]?.de) speak(cards[idx].de);
   };
-  const notSure = () => revealGraded(false);            // left / tap — always flips, counts wrong
-  const gotIt = () => {                                  // right — correct; flies off only if auto-advancing
-    if (flipped || answered || !vis || navLockRef.current) return;
-    if (autoAdvance) { handleFlipAnswer(true); flyCardOff(true, nextCard); }
-    else revealGraded(true);
-  };
+  const notSure = () => revealGraded(false);            // left / tap — flips, counts wrong
+  const gotIt = () => revealGraded(true);               // right — flips, counts correct
   const handleRevealKey = e => {
     if (flipped) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextCard(); } return; }
     if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); gotIt(); }
@@ -3238,7 +3230,7 @@ function App() {
     const past = swipeMovedRef.current && Math.abs(s.dx) > 90;
     if (past && !navLockRef.current) {
       if (flipped) flyCardOff(s.dx > 0, nextCard);  // revealed → only action is advance
-      else if (s.dx > 0) { gotIt(); if (!autoAdvance) snapCardBack(); } // right → "got it"; study mode flips, so spring the drag back
+      else if (s.dx > 0) { gotIt(); snapCardBack(); }  // right → "got it"; flips, so spring the drag back
       else { notSure(); snapCardBack(); }            // front, left → "not sure"
     } else {
       snapCardBack();
@@ -3494,12 +3486,18 @@ function App() {
         else if (flipMode && !answered && !onRevealEl) { e.preventDefault(); notSure(); }
         return;
       }
+      // A focused Recall card already handled (and preventDefault-ed) its own arrow press;
+      // acting on it again here could flip and then immediately advance in one keystroke.
+      const isArrow = e.key === "ArrowRight" || e.key === "ArrowLeft";
+      if (flipMode && isArrow && e.defaultPrevented) return;
       // Front of a Recall card: → / 2 = "got it", ← / 1 = "not sure".
       if (flipMode && !flipped && !answered) {
         if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); gotIt(); }
         else if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); notSure(); }
         return;
       }
+      // Revealed Recall card: either arrow moves on, matching a swipe in either direction.
+      if (flipMode && flipped && isArrow) { e.preventDefault(); nextCard(); return; }
       if (screen === "drill" && !answered && card) {
         const n = parseInt(e.key, 10);
         if (Number.isNaN(n) || n < 1) return;
@@ -4455,7 +4453,7 @@ function App() {
             <button onClick={toggleAutoAdvance} style={{ width: "100%", padding: "11px 12px", borderRadius: 10, fontSize: 12, fontWeight: 800, cursor: "pointer", background: autoAdvance ? `${A}22` : "#0A0A0A", color: autoAdvance ? A : TD, border: `1px solid ${autoAdvance ? A : B}`, textAlign: "left", fontFamily: "inherit" }}>
               Auto-advance on correct: {autoAdvance ? "On" : "Off"}
             </button>
-            <div style={{ fontSize: 11, color: TD, marginTop: 6, lineHeight: 1.45 }}>Correct answers move on by themselves after a second. Wrong or near-miss answers always stop for review.</div>
+            <div style={{ fontSize: 11, color: TD, marginTop: 6, lineHeight: 1.45 }}>Correct typed and multiple-choice answers move on by themselves after a second. Wrong or near-miss answers always stop for review. Recall cards always show the translation.</div>
             <button onClick={toggleSfx} style={{ width: "100%", marginTop: 10, padding: "11px 12px", borderRadius: 10, fontSize: 12, fontWeight: 800, cursor: "pointer", background: sfxOn ? `${A}22` : "#0A0A0A", color: sfxOn ? A : TD, border: `1px solid ${sfxOn ? A : B}`, textAlign: "left", fontFamily: "inherit" }}>
               Sound effects: {sfxOn ? "On" : "Off"}
             </button>
@@ -5896,11 +5894,11 @@ function App() {
               </div>
             </div>
             <div style={{ paddingTop: 18, paddingBottom: "max(28px, env(safe-area-inset-bottom))" }}>
-              {/* Revealed = you didn't know it (already counted wrong); the only step left is
-                  to move on, so swipe in any direction or tap Next. */}
+              {/* Revealed = already graded by the swipe direction; the only step left is to
+                  move on, so swipe in any direction or tap Next. */}
               {flipped && <Btn bg={SH} border={`1px solid ${B}`} onClick={() => nextCard()}>{idx < cards.length - 1 ? "Next →" : "Results"}</Btn>}
               {!flipped && vis && <div style={{ textAlign: "center", color: TD, fontSize: 12, paddingTop: 6 }}>Swipe <span style={{ color: G, fontWeight: 700 }}>right if you got it</span>, <span style={{ color: A, fontWeight: 700 }}>left if not sure</span></div>}
-              {KeyHint({ text: flipped ? "Enter or swipe to continue" : "→ got it · ← not sure" })}
+              {KeyHint({ text: flipped ? "Enter, arrow or swipe to continue" : "→ got it · ← not sure" })}
             </div>
           </div>
         )}

@@ -238,8 +238,8 @@ async function gotoScreen(page, screen) {
     // Recall session graded all-correct via the "I know it" gesture (→ / ArrowRight on the
     // German front) to reach the flawless results celebration (Perfect! + confetti).
     // "Custom session" opens the __all__ setup; its "Quick" preset (Recall · 10) starts a
-    // recall session in one tap. Then drive it all-correct via the keyboard "I know it"
-    // gesture — but the swipe card only takes keys when focused (tabIndex lives on the card).
+    // recall session in one tap. Each card takes two presses: → on the focused front
+    // ("got it", flips to the translation), then → again on the revealed side (advance).
     await clickText(page, "Custom session");
     await clickText(page, "Quick");
     await new Promise(r => setTimeout(r, 500));
@@ -248,8 +248,10 @@ async function gotoScreen(page, screen) {
       if (done) break;
       const focused = await page.evaluate(() => { const el = document.querySelector('[aria-label^="Swipe right"]'); if (el) { el.focus(); return true; } return false; });
       if (!focused) break;
-      await page.keyboard.press("ArrowRight"); // "I know it" → correct + fly off + next
-      await new Promise(r => setTimeout(r, 300));
+      await page.keyboard.press("ArrowRight"); // "I know it" → correct + flip to the translation
+      await new Promise(r => setTimeout(r, 650));
+      await page.keyboard.press("ArrowRight"); // revealed → next card
+      await new Promise(r => setTimeout(r, 450));
     }
     await new Promise(r => setTimeout(r, 1500)); // let the accuracy CountUp ring settle
     return;
@@ -654,11 +656,11 @@ async function gotoScreen(page, screen) {
     await new Promise(r => setTimeout(r, 600));
   }
   if (screen === "recallgot") {
-    // Full right-swipe ("got it") + release. With auto-advance ON the card flies off to
-    // the next; with SHOOT_AUTOADV=0 it flips to the answer (study mode). Logs which.
+    // Full right-swipe ("got it") + release. The card flips to the translation (counted
+    // correct) whatever the auto-advance setting; logs the card index and revealed state.
+    // "Quick" (Recall · 10) — the __all__ setup hides "Start session" under Advanced options.
     await clickText(page, "Custom session");
-    await clickText(page, "Recall");
-    await clickText(page, "Start session");
+    await clickText(page, "Quick");
     await new Promise(r => setTimeout(r, 500));
     const box = await page.evaluate(() => { const el = document.querySelector('[aria-label^="Swipe right"]') || document.querySelector('[role="button"]'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     const before = await page.evaluate(() => (document.body.innerText.match(/(\d+)\s*\/\s*\d+/) || [])[1]);

@@ -60,6 +60,11 @@ installable, local-only (no account/tracking/servers).
   question was resolved (named timeline). Don't re-litigate it without a user steer.
 
 ## Recently shipped this solo stretch (newest first — full detail in CHANGELOG)
+- **v2026.12.07.01 Recall always reveals (user steer):** "got it" (swipe right / →) on a Recall card now
+  flips to the translation instead of flying off — the auto-advance setting no longer applies to Recall
+  (it still governs typed + multiple-choice drills; Settings copy updated). Arrows advance a revealed card.
+  **Don't reintroduce the fly-off-on-known path** — the user explicitly wants the translation every time.
+  Same branch note as W1 below.
 - **v2026.07.02.02 W2 (journey map finish):** timeline card names clamp at **3 lines** (was 2 — long
   can-dos like "Register your address at the Bürgeramt" now read in full) and upcoming stones/cards wear a
   **faint chapter-accent tint** (ring/numeral/border) so the road ahead is lit in the chapter's colour.
